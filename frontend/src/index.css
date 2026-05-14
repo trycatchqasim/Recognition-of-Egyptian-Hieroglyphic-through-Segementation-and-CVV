@@ -1,0 +1,1042 @@
+@import url('https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;0,700;1,400&family=Fauna+One&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Egyptian Design System CSS Variables ─── */
+:root {
+  --papyrus: #F5E6C8;
+  --obsidian: #0D0A07;
+  --stone: #1A1208;
+  --stone-raised: #241A0E;
+  --mahogany: #2C1810;
+  --mahogany-light: #3D2218;
+  --gold: #C9A84C;
+  --gold-bright: #E8C46A;
+  --gold-dim: #9A7A34;
+  --gold-glow: rgba(201, 168, 76, 0.25);
+  --lapis: #1B4F8A;
+  --lapis-dim: #143D6B;
+  --sand: #8B7355;
+  --text-primary: #E8D5B0;
+  --text-light: #E8D5B0;
+  --text-dark: #E8D5B0;
+  --text-muted: rgba(232, 213, 176, 0.5);
+}
+
+/* ─── Global Reset & Base ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Fauna One', serif;
+  background-color: var(--obsidian);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  position: relative;
+}
+
+/* ─── Subtle Papyrus Background Texture ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  mix-blend-mode: multiply;
+}
+
+/* Ensure content sits above texture */
+body > #root {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Custom Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--stone);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--gold-dim);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+}
+
+/* ─── Gold Gradient Button ─── */
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold) 0%, #B89A40 50%, var(--gold-dim) 100%);
+  color: var(--stone);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow:
+    0 4px 16px rgba(201, 168, 76, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+.btn-gold:hover:not(:disabled) {
+  box-shadow:
+    0 6px 28px rgba(201, 168, 76, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+.btn-gold:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+  box-shadow:
+    0 2px 10px rgba(201, 168, 76, 0.25),
+    inset 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: all 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-gold:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: saturate(0.6);
+}
+
+/* ─── Pill Toggle ─── */
+.pill-container {
+  position: relative;
+  display: flex;
+  background: var(--stone);
+  border-radius: 999px;
+  padding: 3px;
+  border: 1.5px solid rgba(201, 168, 76, 0.2);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.pill-option {
+  position: relative;
+  z-index: 1;
+  padding: 8px 28px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Philosopher', serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  transition: color 0.3s ease;
+  background: transparent;
+  color: var(--text-muted);
+}
+.pill-option.active {
+  color: var(--stone);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.pill-option:not(.active):hover {
+  color: var(--text-light);
+}
+.pill-option:active {
+  transform: scale(0.97);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+}
+
+/* ─── Card Panels ─── */
+.panel {
+  background: var(--stone);
+  border-radius: 12px;
+  border: 1.5px solid rgba(201, 168, 76, 0.18);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(201, 168, 76, 0.06) inset,
+    0 0 0 1px rgba(0, 0, 0, 0.2) inset;
+  transition: box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panel-elevated {
+  background: var(--stone-raised);
+}
+
+/* ─── Drop Zone ─── */
+.dropzone {
+  border: 2px dashed rgba(201, 168, 76, 0.35);
+  border-radius: 12px;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.dropzone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(201, 168, 76, 0.03) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.dropzone:hover:not(.disabled-zone) {
+  border-color: var(--gold);
+  box-shadow: 0 0 24px var(--gold-glow);
+}
+.dropzone:hover:not(.disabled-zone)::before {
+  opacity: 1;
+}
+.dropzone.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 36px var(--gold-glow);
+  transform: scale(1.01);
+}
+.dropzone.active::before {
+  opacity: 1;
+}
+.dropzone.disabled-zone {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: saturate(0.5);
+}
+
+/* ─── Confidence Bar ─── */
+.confidence-bar-track {
+  height: 6px;
+  background: rgba(201, 168, 76, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.confidence-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold), #D4B85C);
+  box-shadow: 0 0 8px rgba(201, 168, 76, 0.3);
+  position: relative;
+  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: width;
+}
+.confidence-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent);
+  border-radius: 999px 999px 0 0;
+}
+
+/* ─── Gold Left Border Highlight (Top 3) ─── */
+.row-highlight {
+  border-left: 3px solid var(--gold);
+  background: rgba(201, 168, 76, 0.04) !important;
+}
+
+/* ─── Status Dots ─── */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.status-dot.connected {
+  background: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+  animation: pulse-green 2s ease-in-out infinite;
+}
+.status-dot.disconnected {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+.status-dot.connecting {
+  background: #eab308;
+  animation: pulse-yellow 1s ease-in-out infinite;
+}
+
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; box-shadow: 0 0 10px rgba(34, 197, 94, 0.6); }
+  50% { opacity: 0.6; box-shadow: 0 0 16px rgba(34, 197, 94, 0.8); }
+}
+@keyframes pulse-yellow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+/* ─── Loading Spinner ─── */
+.eye-spinner {
+  display: inline-block;
+  animation: eye-pulse 1.5s ease-in-out infinite;
+}
+@keyframes eye-pulse {
+  0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  50% { opacity: 0.4; transform: scale(0.92) rotate(5deg); }
+}
+
+/* ─── Shake Animation ─── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+.shake {
+  animation: shake 0.6s ease-in-out;
+}
+
+/* ─── Hieroglyph Decorative Strip ─── */
+.hieroglyph-strip {
+  font-size: 0.75rem;
+  letter-spacing: 0.5em;
+  color: var(--gold-dim);
+  opacity: 0.5;
+  user-select: none;
+}
+
+/* ─── Error Panel ─── */
+.error-panel {
+  background: rgba(239, 68, 68, 0.06);
+  border: 1.5px solid rgba(239, 68, 68, 0.25);
+  border-radius: 12px;
+  color: #fca5a5;
+  backdrop-filter: blur(4px);
+}
+
+/* ─── Tooltip ─── */
+.tooltip {
+  position: relative;
+}
+.tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--stone);
+  color: var(--text-light);
+  font-size: 0.7rem;
+  font-weight: 400;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 168, 76, 0.2);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.tooltip:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ─── Table Styles ─── */
+.predictions-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+}
+.predictions-table th {
+  font-family: 'Fauna One', serif;
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.08);
+}
+.predictions-table td {
+  padding: 10px 12px;
+  font-size: 0.85rem;
+}
+.predictions-table tbody tr {
+  transition: background 0.2s ease;
+}
+.predictions-table tbody tr:hover {
+  background: rgba(201, 168, 76, 0.06) !important;
+}
+
+/* ─── Section Label ─── */
+.section-label {
+  font-family: 'Philosopher', serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+
+/* ─── Decorative Divider ─── */
+.divider-gold {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.25), transparent);
+  border: none;
+  margin: 4px 0;
+}
+
+/* ─── Glow hover for interactive cards ─── */
+.glow-hover {
+  transition: box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.glow-hover:hover {
+  box-shadow:
+    0 14px 44px rgba(0, 0, 0, 0.48),
+    0 0 32px rgba(201, 168, 76, 0.12),
+    0 0 0 1px rgba(201, 168, 76, 0.05) inset;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Pipeline Loader — Multi-stage decipherment loading experience
+   ═══════════════════════════════════════════════════════════════ */
+
+.pipeline-loader {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+}
+
+/* Header */
+.pipeline-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.pipeline-eye-icon {
+  font-size: 1.8rem;
+}
+.pipeline-title {
+  font-family: 'Philosopher', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-light);
+  margin: 0;
+}
+
+/* Overall progress bar */
+.pipeline-progress-track {
+  height: 4px;
+  background: rgba(201, 168, 76, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.pipeline-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold), #D4B85C);
+  box-shadow: 0 0 10px rgba(201, 168, 76, 0.4);
+  position: relative;
+}
+.pipeline-progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent);
+  border-radius: 999px 999px 0 0;
+}
+
+/* Stage indicator row */
+.pipeline-stages-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pipeline-stage-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+.pipeline-stage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+.pipeline-stage-indicator.active .pipeline-stage-dot {
+  background: var(--gold);
+}
+.pipeline-stage-indicator.past .pipeline-stage-dot {
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
+}
+.pipeline-stage-indicator.future .pipeline-stage-dot {
+  background: rgba(201, 168, 76, 0.2);
+}
+.pipeline-stage-name {
+  font-family: 'Fauna One', serif;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pipeline-stage-indicator.active .pipeline-stage-name {
+  color: var(--gold);
+}
+.pipeline-stage-indicator.past .pipeline-stage-name {
+  color: rgba(34, 197, 94, 0.7);
+}
+.pipeline-stage-indicator.future .pipeline-stage-name {
+  color: var(--text-muted);
+}
+
+/* Active stage content */
+.pipeline-active-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.pipeline-stage-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pipeline-stage-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.pipeline-stage-title {
+  font-family: 'Philosopher', serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-light);
+  margin: 0;
+  letter-spacing: 0.04em;
+}
+.pipeline-stage-subtitle {
+  font-family: 'Fauna One', serif;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+/* Stage visual area */
+.pipeline-visual-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+/* ─── Image wrapper for stage 1 & 2 ─── */
+.pipeline-image-wrapper {
+  position: relative;
+  display: inline-block;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(201, 168, 76, 0.2);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+.pipeline-preview-image {
+  display: block;
+  max-height: 220px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: brightness(0.85) saturate(0.8);
+}
+.pipeline-image-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ─── Stage 1: Scanning line ─── */
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(201, 168, 76, 0.3) 15%,
+    var(--gold) 50%,
+    rgba(201, 168, 76, 0.3) 85%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 12px rgba(201, 168, 76, 0.6),
+    0 0 30px rgba(201, 168, 76, 0.2);
+  z-index: 2;
+}
+/* Corner scan brackets */
+.scan-bracket {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  z-index: 3;
+}
+.scan-bracket-tl {
+  top: 6px;
+  left: 6px;
+  border-top: 2px solid var(--gold);
+  border-left: 2px solid var(--gold);
+}
+.scan-bracket-tr {
+  top: 6px;
+  right: 6px;
+  border-top: 2px solid var(--gold);
+  border-right: 2px solid var(--gold);
+}
+.scan-bracket-bl {
+  bottom: 6px;
+  left: 6px;
+  border-bottom: 2px solid var(--gold);
+  border-left: 2px solid var(--gold);
+}
+.scan-bracket-br {
+  bottom: 6px;
+  right: 6px;
+  border-bottom: 2px solid var(--gold);
+  border-right: 2px solid var(--gold);
+}
+
+/* ─── Stage 2: Extraction boxes ─── */
+.extract-box {
+  position: absolute;
+  border: 1.5px solid var(--gold);
+  border-radius: 3px;
+  box-shadow:
+    0 0 8px rgba(201, 168, 76, 0.3),
+    inset 0 0 12px rgba(201, 168, 76, 0.05);
+  background: rgba(201, 168, 76, 0.06);
+  z-index: 2;
+}
+
+/* ─── Stage 3: CVV Voting ─── */
+.voting-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 0;
+}
+.voting-models {
+  display: flex;
+  gap: 16px;
+}
+.voting-model-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  background: var(--stone-raised);
+  border: 1.5px solid rgba(201, 168, 76, 0.15);
+  border-radius: 12px;
+  position: relative;
+  min-width: 90px;
+}
+.voting-model-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+.voting-model-label {
+  font-family: 'Fauna One', serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.voting-check {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.5);
+}
+.voting-convergence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 20px;
+  border: 1px dashed rgba(201, 168, 76, 0.3);
+  border-radius: 999px;
+}
+
+/* ─── Stage 4: Decoding glyphs ─── */
+.decoding-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 0;
+}
+.decoding-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.decoding-glyph {
+  font-size: 1.6rem;
+  text-align: center;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+.decoding-output {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  background: rgba(201, 168, 76, 0.06);
+  border: 1px solid rgba(201, 168, 76, 0.15);
+  border-radius: 8px;
+}
+.decoding-arrow {
+  color: var(--gold);
+  font-size: 1rem;
+}
+.decoding-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Extracted Glyphs Strip — horizontally scrollable glyph crops
+   ═══════════════════════════════════════════════════════════════ */
+
+.extracted-glyphs-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-behavior: smooth;
+  /* Hide scrollbar across browsers */
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* IE/Edge */
+}
+.extracted-glyphs-scroll::-webkit-scrollbar {
+  display: none;                  /* Chrome/Safari */
+}
+
+.extracted-glyphs-carousel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.extracted-glyphs-scroll-wrap {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.glyph-scroll-btn {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 168, 76, 0.24);
+  background: rgba(201, 168, 76, 0.08);
+  color: var(--gold);
+  font-size: 1.2rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glyph-scroll-btn:hover {
+  background: rgba(201, 168, 76, 0.15);
+  border-color: rgba(201, 168, 76, 0.4);
+  box-shadow: 0 0 16px rgba(201, 168, 76, 0.2);
+}
+
+.glyph-scroll-btn:active {
+  transform: scale(0.95);
+}
+
+.extracted-glyph-card {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 11px;
+  border-radius: 12px;
+  background: var(--stone-raised);
+  border: 1.5px solid rgba(201, 168, 76, 0.12);
+  transition:
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  appearance: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+.extracted-glyph-card:hover {
+  border-color: var(--gold);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.35),
+    0 0 24px rgba(201, 168, 76, 0.22);
+  transform: translateY(-2px);
+}
+.extracted-glyph-card:active {
+  transform: translateY(0) scale(0.98);
+}
+.extracted-glyph-card.active {
+  border-color: var(--gold);
+  background: rgba(201, 168, 76, 0.15);
+  box-shadow:
+    0 0 28px rgba(201, 168, 76, 0.38),
+    0 8px 24px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(201, 168, 76, 0.25);
+}
+.extracted-glyph-card:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.extracted-glyph-thumb {
+  width: 88px;
+  height: 88px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(201, 168, 76, 0.22);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.25);
+}
+.extracted-glyph-thumb img {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  display: block;
+}
+
+.extracted-glyph-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.extracted-glyph-conf {
+  font-family: 'Fauna One', serif;
+  font-size: 0.65rem;
+}
+
+/* ─── Result section divider ─── */
+.result-divider {
+  height: 1px;
+  border: none;
+  margin: 12px 0;
+  background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.2), transparent);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Results Panel — Three-section layout
+   ═══════════════════════════════════════════════════════════════ */
+
+.results-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Top: Annotated Image */
+.results-image-section {
+  flex: none;
+}
+
+/* Middle: Extracted Glyphs Strip — fixed ~120px */
+.results-glyphs-section {
+  flex: none;
+  min-height: 132px;
+}
+
+/* Bottom: Predictions Table */
+.results-table-section {
+  flex: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Premium polish — depth, micro-interactions, glyph modal & results
+   (Design tokens in :root unchanged)
+   ═══════════════════════════════════════════════════════════════ */
+
+.connect-btn {
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    filter 0.2s ease,
+    opacity 0.2s ease;
+}
+.connect-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 4px 14px rgba(201, 168, 76, 0.2);
+}
+.connect-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.result-image-frame {
+  position: relative;
+  border-radius: 12px;
+  padding: 3px;
+  background: linear-gradient(
+    145deg,
+    rgba(201, 168, 76, 0.22) 0%,
+    rgba(36, 26, 14, 0.95) 38%,
+    rgba(201, 168, 76, 0.12) 100%
+  );
+  box-shadow:
+    0 0 0 1px rgba(201, 168, 76, 0.12) inset,
+    0 10px 36px rgba(0, 0, 0, 0.45);
+}
+.result-image-frame img {
+  display: block;
+  width: 100%;
+  max-height: min(52vh, 440px);
+  min-height: 240px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 9px;
+  background: var(--mahogany);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.glyph-detail-backdrop {
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glyph-detail-dialog {
+  position: relative;
+  border-radius: 20px;
+  border: 1.5px solid rgba(201, 168, 76, 0.38);
+  background: linear-gradient(
+    165deg,
+    rgba(36, 26, 14, 0.97) 0%,
+    rgba(26, 18, 8, 0.96) 45%,
+    rgba(36, 26, 14, 0.98) 100%
+  );
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.6),
+    0 0 48px rgba(201, 168, 76, 0.14),
+    0 0 0 1px rgba(201, 168, 76, 0.08) inset,
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.glyph-detail-dialog::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  pointer-events: none;
+  box-shadow: inset 0 0 40px rgba(201, 168, 76, 0.06);
+}
+
+.glyph-detail-close {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
+  z-index: 2;
+}
+.glyph-detail-close:hover {
+  background: rgba(201, 168, 76, 0.18) !important;
+  box-shadow: 0 0 20px rgba(201, 168, 76, 0.2);
+  color: var(--gold-bright) !important;
+  transform: scale(1.06);
+}
+.glyph-detail-close:active {
+  transform: scale(0.94);
+}
+
+.glyph-detail-preview {
+  position: relative;
+  border-radius: 14px;
+  padding: 4px;
+  background: linear-gradient(
+    180deg,
+    rgba(201, 168, 76, 0.15) 0%,
+    rgba(26, 18, 8, 0.5) 100%
+  );
+  border: 1px solid rgba(201, 168, 76, 0.28);
+  box-shadow:
+    inset 0 0 24px rgba(0, 0, 0, 0.35),
+    0 8px 28px rgba(0, 0, 0, 0.35);
+  min-height: 280px;
+}
+
+.glyph-detail-preview img {
+  max-height: min(42vh, 360px);
+}
+
+.glyph-metric-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(201, 168, 76, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.glyph-metric-row + .glyph-metric-row {
+  margin-top: 10px;
+}
+
+.glyph-metric-row .glyph-metric-value {
+  text-align: right;
+  word-break: break-all;
+}
